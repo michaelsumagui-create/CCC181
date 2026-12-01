@@ -15,6 +15,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Service, Student, Ticket, db
+from queries import completed_list, waiting_list
 
 load_dotenv()
 
@@ -194,24 +195,10 @@ def leave(ticket_id):
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
 
-    def only_this_service(stmt):
-        return stmt.where(Ticket.service_id == service_id) if service_id else stmt
+    queue = waiting_list(service_id)      # one JOIN query: waiting and called
+    done = completed_list(service_id)     # one JOIN query: finished tickets
 
-    # Waiting and called tickets, in the order they joined
-    queue = db.session.scalars(only_this_service(
-        db.select(Ticket)
-        .where(Ticket.status.in_(["waiting", "called"]))
-        .order_by(Ticket.created_at)
-    )).all()
-
-    # Finished tickets stay visible (shown in grey)
-    done = db.session.scalars(only_this_service(
-        db.select(Ticket)
-        .where(Ticket.status.in_(["served", "no-show", "left"]))
-        .order_by(Ticket.id.desc())
-    )).all()
-
-    now_serving = next((t for t in queue if t.status == "called"), None)
+    now_serving = next((t for t in queue if t["status"] == "called"), None)
 
     # How many are waiting for each service
     counts = dict(db.session.execute(
@@ -229,8 +216,8 @@ def staff_dashboard():
         services=services,
         selected=service_id,
         waiting_per_service={s.id: counts.get(s.id, 0) for s in services},
-        waiting_count=sum(1 for t in queue if t.status == "waiting"),
-        served_count=sum(1 for t in done if t.status == "served"),
+        waiting_count=sum(1 for t in queue if t["status"] == "waiting"),
+        served_count=sum(1 for t in done if t["status"] == "served"),
     )
 
 
