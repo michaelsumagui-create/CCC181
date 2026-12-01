@@ -12,20 +12,22 @@
 
 | ID | Requirement | Priority | Stores data? | Status |
 | --- | --- | --- | --- | --- |
-| FR-01 | A student can join the queue for a registrar service by entering their name, Student ID and service. | Must | **Yes** | Built (Week 3) |
-| FR-02 | A student can see their ticket number, status and how many people are ahead of them. | Must | **Yes** | Built (Week 3) |
+| FR-01 | A student can join the queue for a registrar service by entering their name, Student ID and service. | Must | **Yes** | This week |
+| FR-02 | A student can see their ticket number, status and how many people are ahead of them. | Must | **Yes** | This week |
 | FR-03 | A student is notified when their turn is near or when they are called. | Should | **Yes** | Later |
-| FR-04 | A staff member can see the active queue (waiting and called tickets) in order. | Must | **Yes** | Built (Week 3) |
-| FR-05 | A staff member can call the next waiting ticket, for all services or for one service. | Must | **Yes** | Built (Week 3) |
-| FR-06 | A staff member can mark a called ticket as served or no-show. | Must | **Yes** | Built (Week 3) |
-| FR-07 | A student can leave the queue after joining. | Must | **Yes** | Built (Week 3) |
-| FR-08 | A staff member can filter the queue by service. | Should | No | Built (Week 3) |
-| FR-09 ★ | The app accepts only a Student ID in the form 2023-0001, and a student who is already waiting is sent to their existing ticket instead of getting a second one. | Must | **Yes** | Built (Week 3) |
-| FR-10 ★ | A staff member can see how many people are waiting for each registrar service. | Should | No | Built (Week 3) |
+| FR-04 | A staff member can see the active queue (waiting and called tickets) in order. | Must | **Yes** | This week |
+| FR-05 | A staff member can call the next waiting ticket, for all services or for one service. | Must | **Yes** | This week |
+| FR-06 | A staff member can mark a called ticket as served or no-show. | Must | **Yes** | This week |
+| FR-07 | A student can leave the queue after joining. | Must | **Yes** | This week |
+| FR-08 | A staff member can filter the queue by service. | Should | No | This week |
+| FR-09 ★ | The app accepts only a Student ID in the form 2023-0001, and a student who is already waiting is sent to their existing ticket instead of getting a second one. | Must | **Yes** | This week |
+| FR-10 ★ | A staff member can see how many people are waiting for each registrar service. | Should | No | This week |
 | FR-11 | A staff member can add, rename and switch off a service. | Must | **Yes** | This week |
-| FR-12 | A staff member can see completed tickets (served and no-show) in a separate list. | Should | **Yes** | Built (Week 3) |
+| FR-12 | A staff member can see completed tickets (served and no-show) in a separate list. | Should | **Yes** | This week |
 | FR-13 ★ | A graduating student can join a priority lane that is served first. | Could | **Yes** | Later |
 | FR-14 | A student can see an estimated waiting time based on the real average service time. | Won't | **Yes** | Dropped |
+| FR-15 | A staff member can delete a ticket that was created by mistake. | Should | **Yes** | This week |
+| FR-16 ★ | A staff member can see a daily report per service of how many tickets were created, served, marked no-show or left. | Should | No | This week |
 
 ## Non-functional requirements
 
@@ -52,7 +54,7 @@ This is the smallest version that still solves the problem. A student can join, 
 - **Online requests with file uploads.** Uploading documents (for example a withdrawal form) is a different workflow from queueing, so students still bring papers to the counter.
 - **Appointment booking for a future date.** RegisTrak handles same-day queues only, because booking needs a calendar and limits per day.
 - **Several counters or windows with their own queues.** The app has one queue per service, and assigning tickets to Window 1, 2 or 3 would need a larger data design.
-- **Reports and charts for the whole office.** Staff only see the live queue and the completed list, because analytics is not needed for the minimum version.
+- **Charts and long-term analytics for the whole office.** Staff get simple daily counts per service (FR-16), but graphs and trends over months are not needed for the minimum version.
 
 ## Check with a real person
 
