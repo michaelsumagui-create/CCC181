@@ -119,6 +119,9 @@
                     <span class="badge text-bg-success">Called</span>
                   {% else %}
                     <span class="badge text-bg-warning">Waiting</span>
+                    {% if t.waiting_long %}
+                      <span class="badge text-bg-danger">Waiting long</span>
+                    {% endif %}
                   {% endif %}
                 </td>
                 <td class="text-nowrap">

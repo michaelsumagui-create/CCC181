@@ -15,7 +15,8 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Service, Student, Ticket, db
-from queries import completed_list, queue_position, waiting_list
+from queries import (completed_list, daily_summary, left_before_served, queue_position,
+                     services_today, waiting_list)
 
 load_dotenv()
 
@@ -201,6 +202,16 @@ def staff_dashboard():
         waiting_per_service={s.id: counts.get(s.id, 0) for s in services},
         waiting_count=sum(1 for t in queue if t["status"] == "waiting"),
         served_count=sum(1 for t in done if t["status"] == "served"),
+    )
+
+
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        left_rows=left_before_served(),
     )
 
 
