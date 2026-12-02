@@ -13,11 +13,26 @@
   <!-- LEFT: Call next + Now serving + stats -->
   <div class="col-12 col-lg-5">
 
-    <!-- Call next: the biggest button, top-left -->
-    <form method="post" action="{{ url_for('call_next') }}" class="mb-4">
-      <input type="hidden" name="service_id" value="{{ selected or '' }}">
-      <button type="submit" class="btn btn-dark btn-lg w-100 py-4 fs-2">Call next</button>
-    </form>
+        <!-- Call next: one service at a time -->
+    {% if selected %}
+      <form method="post" action="{{ url_for('call_next') }}" class="mb-4">
+        <input type="hidden" name="service_id" value="{{ selected }}">
+        <button type="submit" class="btn btn-dark btn-lg w-100 py-4 fs-2">Call next</button>
+      </form>
+    {% else %}
+      <div class="d-grid gap-2 mb-4">
+        {% for s in services %}
+          <form method="post" action="{{ url_for('call_next') }}">
+            <input type="hidden" name="service_id" value="{{ s.id }}">
+            <button type="submit"
+                    class="btn btn-dark btn-lg w-100 d-flex justify-content-between align-items-center">
+              <span>Call next: {{ s.name }}</span>
+              <span class="badge text-bg-light">{{ waiting_per_service[s.id] }} waiting</span>
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    {% endif %}
 
     <!-- Now serving -->
     <div class="card border-2 border-dark mb-4">
