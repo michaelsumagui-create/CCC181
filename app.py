@@ -15,7 +15,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Service, Student, Ticket, db
-from queries import completed_list, waiting_list
+from queries import completed_list, queue_position, waiting_list
 
 load_dotenv()
 
@@ -28,15 +28,6 @@ db.init_app(app)
 migrate = Migrate(app, db)
 
 
-def ordinal(n):
-    """1 -> 1st, 2 -> 2nd, 3 -> 3rd, 4 -> 4th ..."""
-    if 10 <= n % 100 <= 20:
-        suffix = "th"
-    else:
-        suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
-    return f"{n}{suffix}"
-
-
 PH_TIME = timezone(timedelta(hours=8))  # Philippine time has no daylight saving
 
 
@@ -44,15 +35,6 @@ PH_TIME = timezone(timedelta(hours=8))  # Philippine time has no daylight saving
 def local_time(value):
     """Show a database time in Philippine time, e.g. Nov 07, 08:01 AM."""
     return value.astimezone(PH_TIME).strftime("%b %d, %I:%M %p") if value else ""
-
-
-def people_ahead(t):
-    """Count tickets still waiting that joined before t (one line for the whole office)."""
-    stmt = (db.select(func.count())
-            .select_from(Ticket)
-            .where(Ticket.status == "waiting",
-                   Ticket.created_at < t.created_at))
-    return db.session.scalar(stmt)
 
 
 def current_called():
@@ -144,7 +126,7 @@ def join():
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    ahead = people_ahead(t)
+    position, in_line = queue_position(t.id)  # window function, per service
 
     now_serving = current_called()
     last_served = None
@@ -157,9 +139,8 @@ def ticket(ticket_id):
         "ticket.html",
         ticket=t,
         service=t.service,
-        ahead=ahead,
-        position=ordinal(ahead + 1),
-        wait=ahead * 4,          # rough guess: 4 minutes per person
+        position=position,
+        in_line=in_line,
         now_serving=now_serving,
         last_served=last_served,
     )
@@ -168,10 +149,12 @@ def ticket(ticket_id):
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
     serving = current_called()
     return {
         "status": t.status,
-        "ahead": people_ahead(t),
+        "position": position,
+        "in_line": in_line,
         "now_serving": serving.id if serving else None,
     }
 

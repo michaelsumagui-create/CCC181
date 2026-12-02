@@ -27,16 +27,13 @@
         <div class="d-flex align-items-center gap-3">
           <div class="display-3 fw-bold">{{ position }}</div>
           <div>
-            <div class="fs-5 fw-semibold">
-              {% if ahead == 0 %}
-                You're next!
-              {% elif ahead == 1 %}
-                1 person ahead of you
-              {% else %}
-                {{ ahead }} people ahead of you
-              {% endif %}
+            {% if position == 1 %}
+              <div class="fs-5 fw-semibold">You're next!</div>
+            {% endif %}
+            <div class="{% if position == 1 %}text-body-secondary{% else %}fs-5 fw-semibold{% endif %}">
+              You are number {{ position }} of {{ in_line }} in line
             </div>
-            <div class="text-body-secondary">~{{ wait }} min estimated wait</div>
+            <div class="text-body-secondary">for {{ service.name }}</div>
           </div>
         </div>
       {% elif ticket.status == "served" %}
@@ -118,7 +115,7 @@
 
   async function refreshStatus() {
     try {
-      // 1. Ask the server for the latest status (small and fast)
+      // 1. Ask the server for the latest status: status, position, in_line, now_serving
       const res = await fetch(statusUrl);
       if (!res.ok) throw new Error("Bad response");
       const data = await res.json();

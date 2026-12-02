@@ -39,3 +39,22 @@ def waiting_list(service_id=None):
 
 def completed_list(service_id=None):
     return db.session.execute(COMPLETED_LIST, {"service_id": service_id}).mappings().all()
+
+
+# Position in line: number each service's waiting tickets, then pick one
+POSITION = text("""
+    WITH line AS (
+        SELECT id,
+               ROW_NUMBER() OVER (PARTITION BY service_id ORDER BY created_at, id) AS position,
+               COUNT(*)     OVER (PARTITION BY service_id)                         AS in_line
+        FROM tickets
+        WHERE status = 'waiting'
+    )
+    SELECT position, in_line FROM line WHERE id = :ticket_id
+""")
+
+
+def queue_position(ticket_id):
+    """Return (position, in_line) for a waiting ticket, or (None, None) if it is not waiting."""
+    row = db.session.execute(POSITION, {"ticket_id": ticket_id}).first()
+    return (row.position, row.in_line) if row else (None, None)
