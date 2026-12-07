@@ -5,3 +5,7 @@ Requirements: [docs/requirements.md](docs/requirements.md)
 Note: The staff dashboard is open (no login) for now. Staff login comes in a later week.
 
 ★ Staff feature: the “Waiting per service” list on the left counts the waiting people for each service.
+
+## API
+
+RegisTrak has a JSON REST API under `/api/v1`. See the [API documentation](docs/api.md).
