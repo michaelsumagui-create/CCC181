@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from models import Service, Student, Ticket, db
 from queries import (call_next as call_next_ticket, completed_list, daily_summary,
                      left_before_served, queue_position, services_today, waiting_list)
+from api import api
 
 load_dotenv()
 
@@ -27,6 +28,7 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
+app.register_blueprint(api)
 
 
 PH_TIME = timezone(timedelta(hours=8))  # Philippine time has no daylight saving
