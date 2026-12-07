@@ -31,7 +31,7 @@ All paths start with `/api/v1`, use plural nouns, and put the action in the HTTP
 | `PATCH /api/v1/tickets/{id}` | Change status (call, serve, no-show, leave) | 200 | 404, 409, 422 | FR-05, FR-06, FR-07 |
 | `DELETE /api/v1/tickets/{id}` | Remove a mistaken ticket | 204 | 404 | FR-15 |
 | `POST /api/v1/services/{id}/call-next` | Call the oldest waiting ticket for a service | 200 | 404, 409 | FR-05 |
-| `GET /api/v1/students?page=1` | List students, paged | 200 | 400 | FR-09 |
+| `GET /api/v1/students?limit=20&offset=0` | List students, paged | 200 | 400 | FR-09 |
 | `GET /api/v1/students/{id_number}/tickets` | One student's ticket history | 200 | 404 | FR-09, FR-12 |
 | `PATCH /api/v1/students/{id_number}` | Correct a student's name | 200 | 400, 404, 422 | FR-01, FR-09 |
 | `GET /api/v1/reports/daily?from=2026-12-01&to=2026-12-07` | Daily counts per service: created, served, no-show, left | 200 | 400 | FR-16 |
