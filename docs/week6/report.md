@@ -8,7 +8,7 @@
 - **Student ID:** 2023-3802
 - **Section:** CS3B
 - **Date:** December 8, 2026
-- **Pull request:** [#5](https://github.com/michaelsumagui-create/CCC181/pull/6)
+- **Pull request:** [#6](https://github.com/michaelsumagui-create/CCC181/pull/6)
 - **Issue:** #5
 
 ## 2. Plan
