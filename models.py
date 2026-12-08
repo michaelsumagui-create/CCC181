@@ -48,7 +48,7 @@ class Ticket(db.Model):
     )
     called_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="RESTRICT"))
+    student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="RESTRICT"), index=True)
     service_id: Mapped[int] = mapped_column(ForeignKey("services.id", ondelete="RESTRICT"))
 
     student: Mapped["Student"] = relationship(back_populates="tickets")
@@ -66,4 +66,9 @@ class Ticket(db.Model):
             unique=True,
             postgresql_where=text("status IN ('waiting', 'called')"),
         ),
+        # Week 6: the waiting line per service (partial and composite)
+        Index("ix_tickets_waiting", "service_id", "created_at",
+              postgresql_where=text("status = 'waiting'")),
+        # Week 6: daily summary and other date ranges
+        Index("ix_tickets_created_at", "created_at"),
     )

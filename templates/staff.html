@@ -13,11 +13,26 @@
   <!-- LEFT: Call next + Now serving + stats -->
   <div class="col-12 col-lg-5">
 
-    <!-- Call next: the biggest button, top-left -->
-    <form method="post" action="{{ url_for('call_next') }}" class="mb-4">
-      <input type="hidden" name="service_id" value="{{ selected or '' }}">
-      <button type="submit" class="btn btn-dark btn-lg w-100 py-4 fs-2">Call next</button>
-    </form>
+        <!-- Call next: one service at a time -->
+    {% if selected %}
+      <form method="post" action="{{ url_for('call_next') }}" class="mb-4">
+        <input type="hidden" name="service_id" value="{{ selected }}">
+        <button type="submit" class="btn btn-dark btn-lg w-100 py-4 fs-2">Call next</button>
+      </form>
+    {% else %}
+      <div class="d-grid gap-2 mb-4">
+        {% for s in services %}
+          <form method="post" action="{{ url_for('call_next') }}">
+            <input type="hidden" name="service_id" value="{{ s.id }}">
+            <button type="submit"
+                    class="btn btn-dark btn-lg w-100 d-flex justify-content-between align-items-center">
+              <span>Call next: {{ s.name }}</span>
+              <span class="badge text-bg-light">{{ waiting_per_service[s.id] }} waiting</span>
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    {% endif %}
 
     <!-- Now serving -->
     <div class="card border-2 border-dark mb-4">
@@ -25,7 +40,7 @@
         <p class="small text-uppercase text-body-secondary mb-1">Now serving</p>
         {% if now_serving %}
           <div class="display-3 fw-bold">R-{{ "%03d"|format(now_serving.id) }}</div>
-          <p class="mb-3">{{ now_serving.student.name }} &middot; {{ now_serving.service.name }}</p>
+          <p class="mb-3">{{ now_serving.person }} &middot; {{ now_serving.service }}</p>
 
           <form method="post"
                 action="{{ url_for('staff_action', ticket_id=now_serving.id, action='serve') }}"
@@ -111,14 +126,17 @@
             {% for t in queue %}
               <tr {% if t.status == "called" %}class="table-success"{% endif %}>
                 <th scope="row">R-{{ "%03d"|format(t.id) }}</th>
-                <td>{{ t.student.name }}</td>
-                <td>{{ t.service.name }}</td>
+                <td>{{ t.person }}</td>
+                <td>{{ t.service }}</td>
                 <td class="text-nowrap">{{ t.created_at|local }}</td>
                 <td>
                   {% if t.status == "called" %}
                     <span class="badge text-bg-success">Called</span>
                   {% else %}
                     <span class="badge text-bg-warning">Waiting</span>
+                    {% if t.waiting_long %}
+                      <span class="badge text-bg-danger">Waiting long</span>
+                    {% endif %}
                   {% endif %}
                 </td>
                 <td class="text-nowrap">
@@ -178,8 +196,8 @@
             {% for t in done %}
               <tr>
                 <th scope="row">R-{{ "%03d"|format(t.id) }}</th>
-                <td>{{ t.student.name }}</td>
-                <td>{{ t.service.name }}</td>
+                <td>{{ t.person }}</td>
+                <td>{{ t.service }}</td>
                 <td>{{ {"served": "Served", "no-show": "No-show", "left": "Left"}[t.status] }}</td>
                 <td>
                   <form method="post" class="d-inline"

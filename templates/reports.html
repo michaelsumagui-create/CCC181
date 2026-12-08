@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Reports · RegisTrak{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0">Reports</h1>
+  <a class="btn btn-outline-dark" href="{{ url_for('staff_dashboard') }}">Back to dashboard</a>
+</div>
+
+{% if not days %}
+  <div class="text-center py-5 border rounded">
+    <p class="fs-4 mb-1">No tickets yet</p>
+    <p class="text-body-secondary mb-0">Reports will appear here once students join the queue.</p>
+  </div>
+{% else %}
+
+  <!-- Last 7 days -->
+  <div class="table-responsive mb-5">
+    <table class="table align-middle">
+      <caption class="caption-top">Last 7 days (Philippine time)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Day</th>
+          <th scope="col" class="text-end">Joined</th>
+          <th scope="col" class="text-end">Served</th>
+          <th scope="col" class="text-end">No-show</th>
+          <th scope="col" class="text-end">Left</th>
+          <th scope="col" class="text-end">Served %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in days %}
+          <tr>
+            <th scope="row">{{ d.day.strftime("%b %d, %a") }}</th>
+            <td class="text-end">{{ d.joined }}</td>
+            <td class="text-end">{{ d.served }}</td>
+            <td class="text-end">{{ d.no_show }}</td>
+            <td class="text-end">{{ d.left_queue }}</td>
+            <td class="text-end">{{ d.served_pct }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Today by service -->
+  <div class="table-responsive mb-5">
+    <table class="table align-middle">
+      <caption class="caption-top">Today by service</caption>
+      <thead>
+        <tr>
+          <th scope="col">Service</th>
+          <th scope="col" class="text-end">Tickets today</th>
+          <th scope="col" class="text-end">Average wait</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in services %}
+          <tr>
+            <th scope="row">{{ s.name }}</th>
+            <td class="text-end">{{ s.tickets }}</td>
+            <td class="text-end">
+              {% if s.avg_wait is not none %}
+                {{ (s.avg_wait.total_seconds() // 60)|int }} min
+              {% else %}
+                &mdash;
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Killua's report -->
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <caption class="caption-top">Students who left before being served, per service (last 7 days)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Day</th>
+          <th scope="col">Service</th>
+          <th scope="col" class="text-end">Joined</th>
+          <th scope="col" class="text-end">Left</th>
+          <th scope="col" class="text-end">Left %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in left_rows %}
+          <tr>
+            <th scope="row">{{ r.day.strftime("%b %d, %a") }}</th>
+            <td>{{ r.service }}</td>
+            <td class="text-end">{{ r.joined }}</td>
+            <td class="text-end">{{ r.left_queue }}</td>
+            <td class="text-end">{{ r.left_pct }}%</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="text-body-secondary">No one left the queue in the last 7 days.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endif %}
+{% endblock %}

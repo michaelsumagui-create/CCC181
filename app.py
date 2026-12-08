@@ -15,6 +15,9 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from models import Service, Student, Ticket, db
+from queries import (call_next as call_next_ticket, completed_list, daily_summary,
+                     left_before_served, queue_position, services_today, waiting_list)
+from api import api
 
 load_dotenv()
 
@@ -25,15 +28,7 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
-
-
-def ordinal(n):
-    """1 -> 1st, 2 -> 2nd, 3 -> 3rd, 4 -> 4th ..."""
-    if 10 <= n % 100 <= 20:
-        suffix = "th"
-    else:
-        suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
-    return f"{n}{suffix}"
+app.register_blueprint(api)
 
 
 PH_TIME = timezone(timedelta(hours=8))  # Philippine time has no daylight saving
@@ -43,15 +38,6 @@ PH_TIME = timezone(timedelta(hours=8))  # Philippine time has no daylight saving
 def local_time(value):
     """Show a database time in Philippine time, e.g. Nov 07, 08:01 AM."""
     return value.astimezone(PH_TIME).strftime("%b %d, %I:%M %p") if value else ""
-
-
-def people_ahead(t):
-    """Count tickets still waiting that joined before t (one line for the whole office)."""
-    stmt = (db.select(func.count())
-            .select_from(Ticket)
-            .where(Ticket.status == "waiting",
-                   Ticket.created_at < t.created_at))
-    return db.session.scalar(stmt)
 
 
 def current_called():
@@ -143,7 +129,7 @@ def join():
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    ahead = people_ahead(t)
+    position, in_line = queue_position(t.id)  # window function, per service
 
     now_serving = current_called()
     last_served = None
@@ -156,9 +142,8 @@ def ticket(ticket_id):
         "ticket.html",
         ticket=t,
         service=t.service,
-        ahead=ahead,
-        position=ordinal(ahead + 1),
-        wait=ahead * 4,          # rough guess: 4 minutes per person
+        position=position,
+        in_line=in_line,
         now_serving=now_serving,
         last_served=last_served,
     )
@@ -167,10 +152,12 @@ def ticket(ticket_id):
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
+    position, in_line = queue_position(t.id)
     serving = current_called()
     return {
         "status": t.status,
-        "ahead": people_ahead(t),
+        "position": position,
+        "in_line": in_line,
         "now_serving": serving.id if serving else None,
     }
 
@@ -194,24 +181,10 @@ def leave(ticket_id):
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
 
-    def only_this_service(stmt):
-        return stmt.where(Ticket.service_id == service_id) if service_id else stmt
+    queue = waiting_list(service_id)      # one JOIN query: waiting and called
+    done = completed_list(service_id)     # one JOIN query: finished tickets
 
-    # Waiting and called tickets, in the order they joined
-    queue = db.session.scalars(only_this_service(
-        db.select(Ticket)
-        .where(Ticket.status.in_(["waiting", "called"]))
-        .order_by(Ticket.created_at)
-    )).all()
-
-    # Finished tickets stay visible (shown in grey)
-    done = db.session.scalars(only_this_service(
-        db.select(Ticket)
-        .where(Ticket.status.in_(["served", "no-show", "left"]))
-        .order_by(Ticket.id.desc())
-    )).all()
-
-    now_serving = next((t for t in queue if t.status == "called"), None)
+    now_serving = next((t for t in queue if t["status"] == "called"), None)
 
     # How many are waiting for each service
     counts = dict(db.session.execute(
@@ -229,8 +202,18 @@ def staff_dashboard():
         services=services,
         selected=service_id,
         waiting_per_service={s.id: counts.get(s.id, 0) for s in services},
-        waiting_count=sum(1 for t in queue if t.status == "waiting"),
-        served_count=sum(1 for t in done if t.status == "served"),
+        waiting_count=sum(1 for t in queue if t["status"] == "waiting"),
+        served_count=sum(1 for t in done if t["status"] == "served"),
+    )
+
+
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        left_rows=left_before_served(),
     )
 
 
@@ -240,22 +223,11 @@ def staff_dashboard():
 @app.post("/staff/call-next")
 def call_next():
     service_id = request.form.get("service_id", type=int)
-
-    # First waiting ticket (oldest), for the chosen service if filtered
-    stmt = db.select(Ticket).filter_by(status="waiting")
-    if service_id:
-        stmt = stmt.filter_by(service_id=service_id)
-    stmt = stmt.order_by(Ticket.created_at).limit(1)
-
-    t = db.session.scalar(stmt)
+    t = call_next_ticket(service_id) if service_id else None
     if t is None:
-        flash("No one is waiting right now.", "warning")
+        flash("No one is waiting for that service.", "info")
     else:
-        t.status = "called"
-        t.called_at = func.now()  # the database fills in the time
-        db.session.commit()
         flash(f"Called ticket R-{t.id:03d}.", "success")
-
     return redirect(url_for("staff_dashboard", service_id=service_id))
 
 
