@@ -23,8 +23,6 @@ All paths start with `/api/v1`, use plural nouns, and put the action in the HTTP
 | Method and path | Purpose | Success | Errors | Requirement |
 | --- | --- | --- | --- | --- |
 | `GET /api/v1/services` | List services (active only, or all with `?all=true` for staff) | 200 | 400 | FR-01, FR-11 |
-| `POST /api/v1/services` | Add a service | 201 | 400, 409 | FR-11 |
-| `PATCH /api/v1/services/{id}` | Rename a service or switch it on or off | 200 | 400, 404, 409 | FR-11 |
 | `GET /api/v1/tickets?status=waiting&service_id=1&page=1` | List tickets, filtered by status and service, and paged | 200 | 400 | FR-04, FR-08, FR-12 |
 | `POST /api/v1/tickets` | Join the queue | 201 | 400, 409, 422 | FR-01, FR-09 |
 | `GET /api/v1/tickets/{id}` | One ticket with its position and the number waiting | 200 | 404 | FR-02 |
@@ -34,4 +32,3 @@ All paths start with `/api/v1`, use plural nouns, and put the action in the HTTP
 | `GET /api/v1/students?limit=20&offset=0` | List students, paged | 200 | 400 | FR-09 |
 | `GET /api/v1/students/{id_number}/tickets` | One student's ticket history | 200 | 404 | FR-09, FR-12 |
 | `PATCH /api/v1/students/{id_number}` | Correct a student's name | 200 | 400, 404, 422 | FR-01, FR-09 |
-| `GET /api/v1/reports/daily?from=2026-12-01&to=2026-12-07` | Daily counts per service: created, served, no-show, left | 200 | 400 | FR-16 |
