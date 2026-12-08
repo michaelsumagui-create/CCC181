@@ -12,22 +12,22 @@
 
 | ID | Requirement | Priority | Stores data? | Status |
 | --- | --- | --- | --- | --- |
-| FR-01 | A student can join the queue for a registrar service by entering their name, Student ID and service. | Must | **Yes** | This week |
-| FR-02 | A student can see their ticket number, status and how many people are ahead of them. | Must | **Yes** | This week |
+| FR-01 | A student can join the queue for a registrar service by entering their name, Student ID and service. | Must | **Yes** | Built |
+| FR-02 | A student can see their ticket number, status and how many people are ahead of them. | Must | **Yes** | Built |
 | FR-03 | A student is notified when their turn is near or when they are called. | Should | **Yes** | Later |
-| FR-04 | A staff member can see the active queue (waiting and called tickets) in order. | Must | **Yes** | This week |
-| FR-05 | A staff member can call the next waiting ticket, for all services or for one service. | Must | **Yes** | This week |
-| FR-06 | A staff member can mark a called ticket as served or no-show. | Must | **Yes** | This week |
-| FR-07 | A student can leave the queue after joining. | Must | **Yes** | This week |
-| FR-08 | A staff member can filter the queue by service. | Should | No | This week |
-| FR-09 ★ | The app accepts only a Student ID in the form 2023-0001, and a student who is already waiting is sent to their existing ticket instead of getting a second one. | Must | **Yes** | This week |
-| FR-10 ★ | A staff member can see how many people are waiting for each registrar service. | Should | No | This week |
-| FR-11 | A staff member can add, rename and switch off a service. | Must | **Yes** | This week |
-| FR-12 | A staff member can see completed tickets (served and no-show) in a separate list. | Should | **Yes** | This week |
+| FR-04 | A staff member can see the active queue (waiting and called tickets) in order. | Must | **Yes** | Built |
+| FR-05 | A staff member can call the next waiting ticket for one service at a time, and two staff can never call the same ticket. | Must | **Yes** | Built |
+| FR-06 | A staff member can mark a called ticket as served or no-show. | Must | **Yes** | Built |
+| FR-07 | A student can leave the queue after joining. | Must | **Yes** | Built |
+| FR-08 | A staff member can filter the queue by service. | Should | No | Built |
+| FR-09 ★ | The app accepts only a Student ID in the form 2023-0001, and a student who is already waiting is sent to their existing ticket instead of getting a second one. | Must | **Yes** | Built |
+| FR-10 ★ | A staff member can see how many people are waiting for each registrar service. | Should | No | Built (Week 3) |
+| FR-11 | A staff member can add, rename and switch off a service. | Must | **Yes** | Built (Week 4) |
+| FR-12 | A staff member can see completed tickets (served and no-show) in a separate list. | Should | **Yes** | Built |
 | FR-13 ★ | A graduating student can join a priority lane that is served first. | Could | **Yes** | Later |
 | FR-14 | A student can see an estimated waiting time based on the real average service time. | Won't | **Yes** | Dropped |
-| FR-15 | A staff member can delete a ticket that was created by mistake. | Should | **Yes** | This week |
-| FR-16 ★ | A staff member can see a daily report per service of how many tickets were created, served, marked no-show or left. | Should | No | This week |
+| FR-15 | A staff member can delete a ticket that was created by mistake. | Should | **Yes** | Built |
+| FR-16 ★ | A staff member can see a daily report per service of how many tickets were created, served, marked no-show or left. | Should | No | Built |
 
 ## Non-functional requirements
 
